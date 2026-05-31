@@ -22,7 +22,6 @@ class Figure:
         self.draw("white")
 
 
-
 class Cross(Figure):
     def draw(self, color):
         self.t.pencolor(color)
@@ -36,7 +35,6 @@ class Cross(Figure):
         self.t.goto(self.x + 20, self.y - 20)
 
 
-
 class Zero(Figure):
     def draw(self, color):
         self.t.pencolor(color)
@@ -46,12 +44,10 @@ class Zero(Figure):
         self.t.circle(25)
 
 
-
 class Grid(Figure):
     def draw(self, color):
         self.t.pencolor(color)
         for i in [-50, 50]:
-
             self.t.penup()
             self.t.goto(i, -150)
             self.t.pendown()
@@ -64,19 +60,28 @@ class Grid(Figure):
 
 
 def play():
+    turtle.TurtleScreen._RUNNING = True
+
     screen = turtle.Screen()
     screen.setup(400, 400)
 
     board = Grid()
     board.show()
 
-
-    figures = []
+    board_state = {}
     turn = ["X"]
 
     def handle_click(x, y):
         cx = (x + 50) // 100 * 100
         cy = (y + 50) // 100 * 100
+
+        if abs(cx) > 100 or abs(cy) > 100:
+            return
+
+        if (cx, cy) in board_state:
+            return
+
+        board_state[(cx, cy)] = turn[0]
 
         if turn[0] == "X":
             f = Cross()
@@ -87,7 +92,6 @@ def play():
 
         f.setPosition(cx, cy)
         f.show()
-        figures.append(f)
 
     screen.onclick(handle_click)
     screen.listen()
